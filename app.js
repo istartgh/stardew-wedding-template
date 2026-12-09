@@ -13,7 +13,6 @@ const weddingConfig = {
   calendarYear: '2027',
   venue: '湖南省岳阳市华容县宏发国际大酒店',
   venueShort: '宏发大酒店',
-  venueCity: '湖南省岳阳市',
   navigationUrl: 'https://uri.amap.com/search?keyword=%E5%8D%8E%E5%AE%B9%E5%8E%BF%E5%AE%8F%E5%8F%91%E5%9B%BD%E9%99%85%E5%A4%A7%E9%85%92%E5%BA%97&src=stardew-wedding&callnative=1',
   schedule: [
     { label: '签到', time: '11:00', description: '领取今日任务，与老朋友相见' },
@@ -34,7 +33,6 @@ const contentValues = {
   calendarYear: weddingConfig.calendarYear,
   venue: weddingConfig.venue,
   venueShort: weddingConfig.venueShort,
-  venueCity: weddingConfig.venueCity,
 }
 
 document.querySelectorAll('[data-content]').forEach((element) => {

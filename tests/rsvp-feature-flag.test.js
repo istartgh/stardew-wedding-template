@@ -10,7 +10,7 @@ test('ships RSVP disabled and hidden by default', async () => {
   const defaults = JSON.parse(await read('config/rsvp.default.json'))
   const config = JSON.parse(await read('config/rsvp.json'))
   const wrangler = JSON.parse(await read('wrangler.jsonc'))
-  const html = await read('index.html')
+  const html = await read('invitation/index.html')
 
   assert.deepEqual(defaults, { enabled: false, apiUrl: '/api/rsvp' })
   assert.equal(config.enabled, false)

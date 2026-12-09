@@ -1,49 +1,55 @@
-/* Entry cover. Deliberately not pixel art — a quiet paper cover in front of the game-like invitation. */
+/* Landing cover. Deliberately not pixel art — a quiet paper page in front of
+   the game-like invitation, which now lives at /invitation/. */
 
-.entry-gate {
-  position: fixed;
-  inset: 0;
-  z-index: 9000;
-  display: grid;
-  place-items: center;
-  padding: max(28px, env(safe-area-inset-top)) 28px max(28px, env(safe-area-inset-bottom));
-  overflow-y: auto;
-  background: #fbf9f5;
+:root {
+  --ink: #221e1a;
+  --ink-soft: #6f6862;
+  --ink-faint: #9a9086;
+  --rule: #dad3c8;
+  --paper: #fbf9f5;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
   background-image: radial-gradient(ellipse at 50% 38%, #ffffff 0%, #fbf9f5 45%, #f4efe6 100%);
-  color: #221e1a;
-  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
+  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
-.entry-gate.is-leaving {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+.cover {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(28px, env(safe-area-inset-top)) 28px max(28px, env(safe-area-inset-bottom));
 }
 
-html.gate-open,
-html.gate-open body {
-  overflow: hidden;
-}
-
-.entry-gate__inner {
+.cover__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
   max-width: 22rem;
   text-align: center;
+  /* The paper is painted by <body>, so the words can fade in without ever
+     letting the invitation show through. */
+  animation: cover-in 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
 
-/* The cover background is painted immediately; only the words ease in, so a
-   slow network or a cold cache never flashes the invitation behind it. */
-.entry-gate__inner {
-  animation: gate-content 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
-}
-
-@keyframes gate-content {
+@keyframes cover-in {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -54,15 +60,15 @@ html.gate-open body {
   }
 }
 
-.entry-gate__eyebrow {
+.cover__eyebrow {
   margin: 0 0 26px;
   font-size: 11px;
   letter-spacing: 0.38em;
   text-indent: 0.38em;
-  color: #9a9086;
+  color: var(--ink-faint);
 }
 
-.entry-gate__names {
+.cover__names {
   margin: 0;
   font-size: clamp(2.75rem, 13vw, 3.75rem);
   font-weight: 400;
@@ -70,7 +76,7 @@ html.gate-open body {
   letter-spacing: 0.02em;
 }
 
-.entry-gate__amp {
+.cover__amp {
   font-style: italic;
   font-size: 0.5em;
   color: #b3a697;
@@ -78,23 +84,23 @@ html.gate-open body {
   vertical-align: 0.12em;
 }
 
-.entry-gate__cn {
+.cover__cn {
   margin: 16px 0 0;
   font-size: 12px;
   letter-spacing: 0.42em;
   text-indent: 0.42em;
-  color: #6f6862;
+  color: var(--ink-soft);
 }
 
-.entry-gate__rule {
+.cover__rule {
   display: block;
   width: 1px;
   height: 56px;
   margin: 34px 0;
-  background: #dad3c8;
+  background: var(--rule);
 }
 
-.entry-gate__date {
+.cover__date {
   margin: 0;
   font-size: 15px;
   letter-spacing: 0.28em;
@@ -102,27 +108,24 @@ html.gate-open body {
   color: #3a342e;
 }
 
-.entry-gate__venue {
+.cover__venue {
   margin: 10px 0 0;
   font-size: 12px;
   letter-spacing: 0.18em;
   color: #8b8279;
 }
 
-.entry-gate__links {
+.cover__links {
   display: flex;
   align-items: center;
   gap: 18px;
   margin-top: 62px;
 }
 
-.entry-gate__link {
+.cover__link {
   padding: 0 0 4px;
-  border: 0;
   border-bottom: 1px solid transparent;
-  background: none;
   color: #3a342e;
-  font-family: inherit;
   font-size: 13px;
   letter-spacing: 0.26em;
   text-indent: 0.26em;
@@ -130,22 +133,19 @@ html.gate-open body {
   transition: border-color 0.25s ease;
 }
 
-.entry-gate__link:hover,
-.entry-gate__link:focus-visible {
+.cover__link:hover,
+.cover__link:focus-visible {
   border-bottom-color: #3a342e;
 }
 
-.entry-gate__sep {
+.cover__sep {
   width: 1px;
   height: 12px;
   background: #cfc7bb;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entry-gate,
-  .entry-gate.is-leaving,
-  .entry-gate__inner {
+  .cover__inner {
     animation: none;
-    transition: none;
   }
 }
