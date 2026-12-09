@@ -14,7 +14,6 @@
   font-family: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  animation: gate-in 0.7s ease backwards;
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
@@ -22,11 +21,6 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-}
-
-@keyframes gate-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 html.gate-open,
@@ -41,6 +35,23 @@ html.gate-open body {
   width: 100%;
   max-width: 22rem;
   text-align: center;
+}
+
+/* The cover background is painted immediately; only the words ease in, so a
+   slow network or a cold cache never flashes the invitation behind it. */
+.entry-gate__inner {
+  animation: gate-content 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+@keyframes gate-content {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .entry-gate__eyebrow {
@@ -132,7 +143,8 @@ html.gate-open body {
 
 @media (prefers-reduced-motion: reduce) {
   .entry-gate,
-  .entry-gate.is-leaving {
+  .entry-gate.is-leaving,
+  .entry-gate__inner {
     animation: none;
     transition: none;
   }
