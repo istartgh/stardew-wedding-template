@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fbf9f5" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="陶源与李玲的婚纱照" />
+    <title>陶源 &amp; 李玲｜婚纱照</title>
+    <link rel="stylesheet" href="./gallery.css" />
+  </head>
+  <body>
+    <main class="album">
+      <header class="album__head">
+        <p class="album__eyebrow">WEDDING ALBUM</p>
+        <h1 class="album__title">婚纱照</h1>
+        <p class="album__sub">我们的故事，一帧一帧</p>
+        <p class="album__count" id="album-count"></p>
+      </header>
+
+      <div class="album__grid" id="album-grid"></div>
+
+      <p class="album__empty" id="album-empty" hidden>
+        相册还是空的<br />
+        <small>把照片放进 assets/gallery/ 就会出现在这里</small>
+      </p>
+
+      <p class="album__hint" id="album-hint" hidden>点击照片看大图，左右滑动切换</p>
+      <a class="album__back" href="/">← 返回请柬</a>
+    </main>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片查看" hidden>
+      <img class="lightbox__img" alt="" />
+      <button class="lightbox__close" type="button" data-close aria-label="关闭">&times;</button>
+      <button class="lightbox__nav" type="button" data-prev aria-label="上一张">&#8249;</button>
+      <button class="lightbox__nav" type="button" data-next aria-label="下一张">&#8250;</button>
+      <p class="lightbox__count"></p>
+    </div>
+
+    <script type="module" src="./gallery.js"></script>
+  </body>
+</html>
