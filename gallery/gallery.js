@@ -15,101 +15,91 @@ const photos = Object.entries(photoFiles)
     a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }),
   )
 
-const grid = document.querySelector('#album-grid')
-const emptyNote = document.querySelector('#album-empty')
+const book = document.querySelector('#album-book')
+const counter = document.querySelector('#album-counter')
+const progress = document.querySelector('#album-progress')
 const hint = document.querySelector('#album-hint')
-const count = document.querySelector('#album-count')
+const emptyNote = document.querySelector('#album-empty')
+const prevButton = document.querySelector('[data-prev]')
+const nextButton = document.querySelector('[data-next]')
 
-count.textContent = photos.length ? `共 ${photos.length} 张` : ''
-emptyNote.hidden = photos.length > 0
-hint.hidden = photos.length === 0
-
-const lightbox = document.querySelector('#lightbox')
-const lightboxImage = lightbox.querySelector('.lightbox__img')
-const lightboxCount = lightbox.querySelector('.lightbox__count')
-const prevButton = lightbox.querySelector('[data-prev]')
-const nextButton = lightbox.querySelector('[data-next]')
-
+const pad = (value) => String(value).padStart(2, '0')
 let current = 0
 
-function renderLightbox() {
-  const photo = photos[current]
-  lightboxImage.src = photo.src
-  lightboxImage.alt = `照片 ${current + 1} / ${photos.length}`
-  lightboxCount.textContent = `${current + 1} / ${photos.length}`
+if (photos.length === 0) {
+  emptyNote.hidden = false
+  book.hidden = true
+  progress.parentElement.hidden = true
+  hint.hidden = true
+  prevButton.hidden = true
+  nextButton.hidden = true
+} else {
+  photos.forEach((photo, index) => {
+    const page = document.createElement('figure')
+    page.className = 'page'
+    page.setAttribute('aria-label', `第 ${index + 1} 张，共 ${photos.length} 张`)
 
-  const single = photos.length < 2
-  prevButton.hidden = single
-  nextButton.hidden = single
+    const image = document.createElement('img')
+    image.className = 'page__photo'
+    image.src = photo.src
+    image.alt = ''
+    image.decoding = 'async'
+    // Only the first page is eager; the rest load as they come into view.
+    image.loading = index === 0 ? 'eager' : 'lazy'
+
+    page.append(image)
+    book.append(page)
+  })
+
+  render(0)
+
+  // Keep the URL stable while tracking which page is on screen.
+  let ticking = false
+  book.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return
+      ticking = true
+      window.requestAnimationFrame(() => {
+        ticking = false
+        const index = Math.round(book.scrollLeft / book.clientWidth)
+        if (index !== current) render(index)
+      })
+    },
+    { passive: true },
+  )
+
+  book.addEventListener('pointerdown', () => hint.classList.add('is-gone'), { once: true })
+  book.addEventListener('touchstart', () => hint.classList.add('is-gone'), { once: true, passive: true })
+
+  prevButton.addEventListener('click', () => go(current - 1))
+  nextButton.addEventListener('click', () => go(current + 1))
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      go(current - 1)
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      go(current + 1)
+    }
+  })
+
+  // Rotating the phone reflows the pages; keep the reader on the same photo.
+  window.addEventListener('resize', () => {
+    book.scrollTo({ left: current * book.clientWidth, behavior: 'auto' })
+  })
 }
 
-function openLightbox(index) {
+function go(index) {
+  const target = Math.min(Math.max(index, 0), photos.length - 1)
+  book.scrollTo({ left: target * book.clientWidth, behavior: 'smooth' })
+}
+
+function render(index) {
   current = index
-  renderLightbox()
-  lightbox.hidden = false
-  document.documentElement.style.overflow = 'hidden'
-  lightbox.querySelector('[data-close]').focus()
+  counter.textContent = `${pad(index + 1)} / ${pad(photos.length)}`
+  progress.style.width = `${((index + 1) / photos.length) * 100}%`
+  prevButton.disabled = index === 0
+  nextButton.disabled = index === photos.length - 1
 }
-
-function closeLightbox() {
-  lightbox.hidden = true
-  document.documentElement.style.overflow = ''
-}
-
-function step(delta) {
-  if (photos.length < 2) return
-  current = (current + delta + photos.length) % photos.length
-  renderLightbox()
-}
-
-photos.forEach((photo, index) => {
-  const tile = document.createElement('button')
-  tile.type = 'button'
-  tile.className = 'tile'
-  tile.setAttribute('aria-label', `查看第 ${index + 1} 张照片`)
-
-  const image = document.createElement('img')
-  image.src = photo.src
-  image.alt = ''
-  image.loading = 'lazy'
-  image.decoding = 'async'
-  tile.append(image)
-
-  tile.addEventListener('click', () => openLightbox(index))
-  grid.append(tile)
-})
-
-lightbox.querySelector('[data-close]').addEventListener('click', closeLightbox)
-prevButton.addEventListener('click', () => step(-1))
-nextButton.addEventListener('click', () => step(1))
-lightbox.addEventListener('click', (event) => {
-  if (event.target === lightbox) closeLightbox()
-})
-
-document.addEventListener('keydown', (event) => {
-  if (lightbox.hidden) return
-  if (event.key === 'Escape') closeLightbox()
-  else if (event.key === 'ArrowLeft') step(-1)
-  else if (event.key === 'ArrowRight') step(1)
-})
-
-let touchStartX = 0
-let touchStartY = 0
-let tracking = false
-
-lightbox.addEventListener('touchstart', (event) => {
-  touchStartX = event.touches[0].clientX
-  touchStartY = event.touches[0].clientY
-  tracking = true
-}, { passive: true })
-
-lightbox.addEventListener('touchmove', (event) => {
-  if (Math.abs(event.touches[0].clientY - touchStartY) > 60) tracking = false
-}, { passive: true })
-
-lightbox.addEventListener('touchend', (event) => {
-  if (!tracking) return
-  tracking = false
-  const delta = event.changedTouches[0].clientX - touchStartX
-  if (Math.abs(delta) > 50) step(delta < 0 ? 1 : -1)
-})
