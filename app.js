@@ -262,7 +262,7 @@ async function playMusic() {
     await music.play()
     currentMusicMode = 'file'
     setMusicState(true)
-    await fadeVolume(0.2)
+    await fadeVolume(0.3)
   } catch (error) {
     if (music.error || error?.name === 'NotSupportedError') {
       fileUnavailable = true
@@ -290,8 +290,38 @@ music.addEventListener('error', () => {
   fileUnavailable = true
   if (currentMusicMode === 'file') startSynthMusic()
 })
-musicButton.addEventListener('click', () => { isMusicPlaying() ? pauseMusic() : playMusic() })
-window.setTimeout(() => { playMusic() }, 0)
+let musicDismissed = false
+
+musicButton.addEventListener('click', () => {
+  musicDismissed = isMusicPlaying()
+  if (musicDismissed) pauseMusic()
+  else playMusic()
+})
+
+// Browsers refuse audible autoplay until the page has seen a gesture, and a
+// timer does not count as one. Try straight away (some browsers allow it) and
+// otherwise start on the first tap, scroll or key press.
+const gestureTypes = ['pointerdown', 'touchstart', 'keydown', 'wheel']
+
+function stopWaitingForGesture() {
+  gestureTypes.forEach((type) => window.removeEventListener(type, startOnFirstGesture))
+}
+
+function startOnFirstGesture(event) {
+  // Let the music button own its own click, otherwise it would start here and
+  // then immediately toggle itself back off.
+  if (event.target instanceof Element && event.target.closest('#music-toggle')) return
+  stopWaitingForGesture()
+  if (!musicDismissed && !isMusicPlaying()) playMusic()
+}
+
+gestureTypes.forEach((type) =>
+  window.addEventListener(type, startOnFirstGesture, { passive: true }),
+)
+
+window.setTimeout(() => {
+  if (!musicDismissed) playMusic()
+}, 0)
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
